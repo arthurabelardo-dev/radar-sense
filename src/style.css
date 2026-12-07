@@ -34,3 +34,58 @@ dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+.monitor {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid #345140;
+  border-radius: 0.75rem;
+  background: #0a1510;
+}
+
+.radar {
+  display: block;
+  width: 100%;
+}
+
+.grid {
+  stroke: #355340;
+  stroke-width: 0.8;
+}
+
+.scale {
+  fill: #a7c5b2;
+  font: 8px ui-monospace, monospace;
+}
+
+.echo {
+  fill: #ffcf72;
+  stroke: #392a13;
+  stroke-width: 1.5;
+}
+
+.monitor dl {
+  grid-template-columns: 1fr;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.monitor dt {
+  color: #adc5b6;
+  font-size: 0.85rem;
+}
+
+.monitor dd {
+  margin-bottom: 0.7rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .monitor {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
