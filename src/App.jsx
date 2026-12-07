@@ -1,32 +1,83 @@
-import Radar from './Radar.jsx'
 import { useEffect, useState } from 'react'
+import Radar from './Radar.jsx'
 import { subscribeToReadings } from './communication/radar.js'
 
-export default function App() {
+const HISTORY_LIMIT = 10
+const clock = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'medium' })
+
+function Monitor({ simulated }) {
   const [reading, setReading] = useState(null)
-  useEffect(() => subscribeToReadings(setReading), [])
+  const [history, setHistory] = useState([])
+
+  useEffect(() => {
+    if (!simulated) return
+    let sequence = 0
+    return subscribeToReadings(next => {
+      setReading(next)
+      if (next.detected) {
+        const entry = { ...next, id: ++sequence, time: clock.format(new Date()) }
+        setHistory(previous => [entry, ...previous].slice(0, HISTORY_LIMIT))
+      }
+    })
+  }, [simulated])
 
   return (
-    <main>
-      <h1>Radar Sense</h1>
-      <p>Radar de mesa interativo · Ideathon UFPE</p>
-      <section>
-        <h2>Varredura simulada</h2>
-        <p>Alvo de teste a 60 cm, entre 45° e 65°.</p>
+    <>
+      <section className="instrument" aria-label="Monitor de varredura">
+        <header className="panel-header">
+          <h2>Varredura</h2>
+          <span role="status" className={simulated ? 'status active' : 'status'}>
+            {simulated ? 'Simulação ativa' : 'Hardware desconectado'}
+          </span>
+        </header>
         <div className="monitor">
           <Radar reading={reading} />
-          {reading && (
-            <dl>
-              <dt>Ângulo</dt>
-              <dd>{reading.angle}°</dd>
-              <dt>Distância</dt>
-              <dd>{reading.detected ? `${reading.distance} cm` : '—'}</dd>
-              <dt>Detecção</dt>
-              <dd>{reading.detected ? 'Objeto detectado' : 'Setor vazio'}</dd>
-            </dl>
-          )}
+          <dl>
+            <dt>Ângulo</dt>
+            <dd>{reading ? `${reading.angle}°` : '—'}</dd>
+            <dt>Distância</dt>
+            <dd>{reading?.detected ? `${reading.distance} cm` : '—'}</dd>
+            <dt>Detecção</dt>
+            <dd>{reading ? (reading.detected ? 'Objeto detectado' : 'Setor vazio') : 'Sem leitura'}</dd>
+          </dl>
         </div>
+        <p className="note">{simulated ? 'Alvo simulado a 60 cm, entre 45° e 65°.' : 'Aguardando dados do ESP32.'}</p>
       </section>
+      <section className="history" aria-label="Histórico de detecções">
+        <header className="panel-header">
+          <h2>Histórico de detecções</h2>
+          <span>Últimas {HISTORY_LIMIT}</span>
+        </header>
+        {history.length ? (
+          <table>
+            <thead><tr><th>Hora</th><th>Ângulo</th><th>Distância</th></tr></thead>
+            <tbody>{history.map(entry => (
+              <tr key={entry.id}><td>{entry.time}</td><td>{entry.angle}°</td><td>{entry.distance} cm</td></tr>
+            ))}</tbody>
+          </table>
+        ) : <p className="note">Nenhuma detecção nesta sessão.</p>}
+      </section>
+    </>
+  )
+}
+
+export default function App() {
+  const [source, setSource] = useState('simulator')
+  return (
+    <main>
+      <header className="masthead">
+        <div>
+          <h1>Radar Sense</h1>
+          <p>Radar de mesa interativo · Ideathon UFPE</p>
+        </div>
+        <label>Origem dos dados
+          <select value={source} onChange={event => setSource(event.target.value)}>
+            <option value="simulator">Simulador</option>
+            <option value="hardware">Hardware · ESP32</option>
+          </select>
+        </label>
+      </header>
+      <Monitor key={source} simulated={source === 'simulator'} />
     </main>
   )
 }
