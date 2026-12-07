@@ -31,14 +31,24 @@ function Monitor({ simulated }) {
           </span>
         </header>
         <div className="monitor">
-          <Radar reading={reading} />
+          <div className="radar-display">
+            <Radar reading={reading} />
+          </div>
           <dl>
-            <dt>Ângulo</dt>
-            <dd>{reading ? `${reading.angle}°` : '—'}</dd>
-            <dt>Distância</dt>
-            <dd>{reading?.detected ? `${reading.distance} cm` : '—'}</dd>
-            <dt>Detecção</dt>
-            <dd>{reading ? (reading.detected ? 'Objeto detectado' : 'Setor vazio') : 'Sem leitura'}</dd>
+            <div className="metric">
+              <dt>Ângulo</dt>
+              <dd className="metric-value">{reading ? `${reading.angle}°` : '—'}</dd>
+            </div>
+            <div className="metric">
+              <dt>Distância</dt>
+              <dd className="metric-value">
+                {reading?.detected ? <>{reading.distance} <small>cm</small></> : '—'}
+              </dd>
+            </div>
+            <div className={reading?.detected ? 'metric detection detected' : 'metric detection'}>
+              <dt>Detecção</dt>
+              <dd>{reading ? (reading.detected ? 'Objeto detectado' : 'Setor vazio') : 'Sem leitura'}</dd>
+            </div>
           </dl>
         </div>
         <p className="note">{simulated ? 'Alvo simulado a 60 cm, entre 45° e 65°.' : 'Aguardando dados do ESP32.'}</p>
@@ -70,7 +80,7 @@ export default function App() {
           <h1>Radar Sense</h1>
           <p>Radar de mesa interativo · Ideathon UFPE</p>
         </div>
-        <label>Origem dos dados
+        <label className="source-picker">Origem dos dados
           <select value={source} onChange={event => setSource(event.target.value)}>
             <option value="simulator">Simulador</option>
             <option value="hardware">Hardware · ESP32</option>

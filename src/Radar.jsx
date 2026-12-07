@@ -27,7 +27,10 @@ export default function Radar({ reading }) {
         <g className="sweep" transform={`rotate(${-reading.angle})`}>
           <line x2={RADIUS} stroke="#7df8ae" strokeWidth="2" />
           {reading.detected && Number.isFinite(reading.distance) && reading.distance >= 0 && reading.distance <= RANGE_CM && (
-            <circle className="echo" cx={RADIUS * reading.distance / RANGE_CM} cy="0" r="4.5" />
+            <g transform={`translate(${RADIUS * reading.distance / RANGE_CM} 0)`}>
+              <circle className="echo-ring" r="9" />
+              <circle className="echo" r="5" />
+            </g>
           )}
         </g>
       )}
