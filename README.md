@@ -39,3 +39,14 @@ O build gera a pasta `dist/`. O comando de pré-visualização informa o endere�
 | `src/App.jsx` | Define o conteúdo da tela inicial |
 | `src/style.css` | Estilos da interface |
 | `vite.config.js` | Configura a integração entre Vite e React |
+
+## Demonstração com o ESP32 virtual
+
+1. Abra o [circuito Radar Sense no Wokwi](https://wokwi.com/projects/482712159127959553) e clique no botão verde ▶. Aguarde a compilação e a inicialização do ESP32.
+2. Observe o braço do servo e o campo `angle` no monitor serial. O ângulo comandado percorre de 0° a 180° e volta, em passos de 5°. Cada linha JSON representa uma leitura.
+3. Clique no sensor de dois círculos (HC-SR04) e ajuste a distância. A 60 cm, espere uma leitura próxima de 60 com detecção ativa. No teste, o monitor indicou `"distance":61,"detected":true`. A 150 cm, procure `"distance":null,"detected":false`. A distância configurada no Wokwi vale em todos os ângulos até que você a altere.
+4. Para a exposição, deixe também o painel React aberto no modo **Simulador**. Ele demonstra o alvo angular do navegador, enquanto o monitor serial mostra as medições da placa virtual. A integração por WebSocket é uma etapa posterior.
+
+Para recriar o circuito, abra um [projeto ESP32 em branco](https://wokwi.com/projects/new/esp32) e substitua o conteúdo das abas `sketch.ino` e `diagram.json` pelos arquivos de mesmo nome em [firmware/wokwi](firmware/wokwi). O firmware usa o PWM do próprio ESP32 para controlar o servo.
+
+O diagrama representa a montagem virtual. Na bancada, adapte o sinal ECHO de 5 V do HC-SR04 para os 3,3 V da entrada do ESP32 antes de conectá-lo. O firmware usa GPIO 18 para TRIG, GPIO 19 para ECHO e GPIO 13 para o servo.
