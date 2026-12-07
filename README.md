@@ -50,3 +50,26 @@ O build gera a pasta `dist/`. O comando de pré-visualização informa o endere�
 Para recriar o circuito, abra um [projeto ESP32 em branco](https://wokwi.com/projects/new/esp32) e substitua o conteúdo das abas `sketch.ino` e `diagram.json` pelos arquivos de mesmo nome em [firmware/wokwi](firmware/wokwi). O firmware usa o PWM do próprio ESP32 para controlar o servo.
 
 O diagrama representa a montagem virtual. Na bancada, adapte o sinal ECHO de 5 V do HC-SR04 para os 3,3 V da entrada do ESP32 antes de conectá-lo. O firmware usa GPIO 18 para TRIG, GPIO 19 para ECHO e GPIO 13 para o servo.
+
+## Teste de bancada do ESP32
+
+Separe um cabo USB de dados, ESP32 DevKit, HC-SR04, servo, protoboard, jumpers, resistores de 1 kΩ e 2 kΩ, uma fonte regulada de 5 V adequada ao servo e uma régua. Confira o modelo e a pinagem impressa na placa antes de montar. Os GPIOs abaixo correspondem ao sketch testado no ESP32 DevKitC V4 virtual.
+
+Com tudo desligado, monte as ligações:
+
+| Componente | Ligação |
+| --- | --- |
+| HC-SR04 TRIG | GPIO 18 |
+| HC-SR04 ECHO | Resistor de 1 kΩ até o nó ligado ao GPIO 19. Ligue um resistor de 2 kΩ desse nó ao GND. |
+| Servo, sinal | GPIO 13 |
+| HC-SR04 VCC e servo V+ | 5 V da fonte externa |
+| HC-SR04 GND, servo GND, ESP32 GND | Terra comum com o negativo da fonte externa |
+
+Alimente o ESP32 pelo USB. Use os 5 V externos para os periféricos e compartilhe apenas o GND com a placa. O divisor reduz os 5 V do ECHO para aproximadamente 3,3 V no GPIO 19.
+
+1. Na Arduino IDE, use o pacote de placas ESP32 da Espressif, selecione a placa correspondente e a porta COM que apareceu ao conectar o cabo. Crie um sketch e copie o conteúdo de [sketch.ino](firmware/wokwi/sketch.ino). Envie para a placa.
+2. Com o braço do servo sem obstrução, veja se ele percorre o setor e inverte o sentido. Interrompa o teste se o braço bater no limite mecânico ou se o servo travar.
+3. Abra o monitor serial a **115200 baud**. Com o sensor preso ao braço, coloque uma superfície plana diante dele a **60 cm**. Registre `angle`, `distance` e `detected` quando o sensor estiver voltado para o alvo.
+4. Aproxime a superfície para **30 cm**, mantendo-a na mesma direção, e compare as leituras em ângulos semelhantes. Confirme que a distância lida caiu. No JSON, `angle` é o ângulo comandado ao servo e `distance` é calculada a partir do eco.
+
+Referências: [Pinagem e alimentação do ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/hw-reference/esp32/get-started-devkitc.html) e [funcionamento do HC-SR04](https://docs.wokwi.com/parts/wokwi-hc-sr04).
