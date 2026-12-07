@@ -5,29 +5,38 @@ import { subscribeToReadings } from './communication/radar.js'
 const HISTORY_LIMIT = 10
 const clock = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'medium' })
 
-function Monitor({ simulated }) {
-  const [reading, setReading] = useState(null)
+function Monitor({ source }) {
+  const simulated = source === 'simulator'
+  const [connection, setConnection] = useState('waiting')
+  const live = connection === 'live'
+  const status = simulated ? 'Simulação ativa' : {
+    waiting: 'Aguardando leituras do Wokwi',
+    live: 'Wokwi conectado',
+    disconnected: 'Wokwi desconectado',
+  }[connection]
+  const active = simulated || live
+  const [latest, setReading] = useState(null)
+  const reading = active ? latest : null
   const [history, setHistory] = useState([])
 
   useEffect(() => {
-    if (!simulated) return
     let sequence = 0
-    return subscribeToReadings(next => {
+    return subscribeToReadings(source, next => {
       setReading(next)
       if (next.detected) {
         const entry = { ...next, id: ++sequence, time: clock.format(new Date()) }
         setHistory(previous => [entry, ...previous].slice(0, HISTORY_LIMIT))
       }
-    })
-  }, [simulated])
+    }, setConnection)
+  }, [source])
 
   return (
     <>
       <section className="instrument" aria-label="Monitor de varredura">
         <header className="panel-header">
           <h2>Varredura</h2>
-          <span role="status" className={simulated ? 'status active' : 'status'}>
-            {simulated ? 'Simulação ativa' : 'Hardware desconectado'}
+          <span role="status" className={active ? 'status active' : 'status'}>
+            {source === 'hardware' ? 'Hardware desconectado' : status}
           </span>
         </header>
         <div className="monitor">
@@ -51,7 +60,7 @@ function Monitor({ simulated }) {
             </div>
           </dl>
         </div>
-        <p className="note">{simulated ? 'Alvo simulado a 60 cm, entre 45° e 65°.' : 'Aguardando dados do ESP32.'}</p>
+        <p className="note">{simulated ? 'Alvo simulado a 60 cm, entre 45° e 65°.' : source === 'wokwi' ? 'Leituras do ESP32 virtual por MQTT.' : 'Aguardando dados do ESP32.'}</p>
       </section>
       <section className="history" aria-label="Histórico de detecções">
         <header className="panel-header">
@@ -83,11 +92,12 @@ export default function App() {
         <label className="source-picker">Origem dos dados
           <select value={source} onChange={event => setSource(event.target.value)}>
             <option value="simulator">Simulador</option>
+            <option value="wokwi">Wokwi · ESP32 virtual</option>
             <option value="hardware">Hardware · ESP32</option>
           </select>
         </label>
       </header>
-      <Monitor key={source} simulated={source === 'simulator'} />
+      <Monitor key={source} source={source} />
     </main>
   )
 }

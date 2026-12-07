@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "author": "Radar Sense",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": -180,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-breadboard-mini",
+      "id": "bb",
+      "top": 24,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "sensor",
+      "top": -115,
+      "left": 20,
+      "attrs": {
+        "distance": "60"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": 35,
+      "left": 230,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "esp:5V",
+      "bb:5t.a",
+      "red",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "bb:7t.a",
+      "black",
+      []
+    ],
+    [
+      "bb:5t.b",
+      "sensor:VCC",
+      "red",
+      []
+    ],
+    [
+      "bb:7t.b",
+      "sensor:GND",
+      "black",
+      []
+    ],
+    [
+      "bb:5t.c",
+      "servo:V+",
+      "red",
+      []
+    ],
+    [
+      "bb:7t.c",
+      "servo:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:18",
+      "sensor:TRIG",
+      "green",
+      []
+    ],
+    [
+      "esp:19",
+      "sensor:ECHO",
+      "blue",
+      []
+    ],
+    [
+      "esp:13",
+      "servo:PWM",
+      "orange",
+      []
+    ],
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

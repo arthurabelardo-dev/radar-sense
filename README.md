@@ -73,3 +73,16 @@ Alimente o ESP32 pelo USB. Use os 5 V externos para os periféricos e compartilh
 4. Aproxime a superfície para **30 cm**, mantendo-a na mesma direção, e compare as leituras em ângulos semelhantes. Confirme que a distância lida caiu. No JSON, `angle` é o ângulo comandado ao servo e `distance` é calculada a partir do eco.
 
 Referências: [Pinagem e alimentação do ESP32-DevKitC V4](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/hw-reference/esp32/get-started-devkitc.html) e [funcionamento do HC-SR04](https://docs.wokwi.com/parts/wokwi-hc-sr04).
+
+## Demonstração ao vivo via MQTT
+
+O ESP32 virtual publica medições em `test.mosquitto.org:1883`. O React assina o mesmo tópico, `radar-sense/demo-7a2cf9e1/reading`, via `wss://test.mosquitto.org:8081/mqtt`. Esta demonstração usa leituras simuladas e um broker público de testes.
+
+1. Abra a [demonstração MQTT no Wokwi](https://wokwi.com/projects/482772259866162177) e inicie a simulação. Para recriá-la, carregue o sketch e o diagrama de [firmware/wokwi-mqtt](firmware/wokwi-mqtt) em um novo projeto ESP32 e adicione **PubSubClient** no **Library Manager** conforme `libraries.txt`.
+2. No notebook, execute `npm ci` e `npm run dev`. Abra o painel e escolha **Wokwi · ESP32 virtual**. O indicador muda para **Wokwi conectado** ao receber a primeira leitura válida.
+3. Ajuste o HC-SR04 virtual para **60 cm** e depois **150 cm**. Confira o marcador e o histórico no primeiro caso e **Setor vazio** no segundo.
+4. Pare a simulação. Após cinco segundos sem leituras, o painel mostra **Wokwi desconectado** e limpa a leitura atual. Reinicie a simulação para testar a retomada.
+
+Para trocar o broker ou separar duas demonstrações, ajuste `MQTT_HOST` e `MQTT_TOPIC` no sketch e configure `VITE_RADAR_MQTT_URL` e `VITE_RADAR_MQTT_TOPIC` no ambiente do Vite. Use o mesmo tópico nos dois lados e reinicie o servidor de desenvolvimento após alterar o ambiente. Caso a internet da exposição fique indisponível, selecione **Simulador** para rodar o radar localmente.
+
+Referências: [gateway público do Wokwi](https://docs.wokwi.com/guides/esp32-wifi#the-public-gateway) e [portas do broker de testes Mosquitto](https://test.mosquitto.org/).
