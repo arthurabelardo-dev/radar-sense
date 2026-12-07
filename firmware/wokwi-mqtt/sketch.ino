@@ -75,9 +75,7 @@ void loop() {
   }
   Serial.println(reading);
   serviceMqtt();
-  if (mqtt.connected()) mqtt.publish(MQTT_TOPIC, reading); else {
-    Serial.printf("{\"angle\":%d,\"distance\":null,\"detected\":false}\n", angle);
-  }
+  if (mqtt.connected()) mqtt.publish(MQTT_TOPIC, reading);
 
   if (angle == 180) step = -5;
   if (angle == 0) step = 5;

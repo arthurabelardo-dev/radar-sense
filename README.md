@@ -86,3 +86,9 @@ O ESP32 virtual publica medições em `test.mosquitto.org:1883`. O React assina 
 Para trocar o broker ou separar duas demonstrações, ajuste `MQTT_HOST` e `MQTT_TOPIC` no sketch e configure `VITE_RADAR_MQTT_URL` e `VITE_RADAR_MQTT_TOPIC` no ambiente do Vite. Use o mesmo tópico nos dois lados e reinicie o servidor de desenvolvimento após alterar o ambiente. Caso a internet da exposição fique indisponível, selecione **Simulador** para rodar o radar localmente.
 
 Referências: [gateway público do Wokwi](https://docs.wokwi.com/guides/esp32-wifi#the-public-gateway) e [portas do broker de testes Mosquitto](https://test.mosquitto.org/).
+
+## Ensaio no notebook da exposição
+
+Abra a versão de produção com `npm run preview` e deixe o circuito MQTT em outra janela. Entregue o controle do HC-SR04 ao participante e peça que vá de **60 a 30 cm** e volte a **60 cm**. Pergunte o que mudou no número e no marcador. Depois, ajuste para **150 cm** e peça que interprete o estado **Setor vazio**. Use o [material da estação em A4](docs/radar-sense-estacao.pdf) para explicar eco, distância e Wi-Fi.
+
+A distância no painel é a estimativa em centímetros inteiros produzida pelo firmware. No teste do desktop, um ajuste de 49 cm no Wokwi apareceu como 50 cm no painel. Para investigar desvios, compare o valor configurado, a leitura do monitor serial e a leitura do painel.
